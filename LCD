@@ -1,0 +1,161 @@
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+
+entity lcd is
+    Port (
+        clk   : in  std_logic;
+        reset : in  std_logic;
+        RS    : out std_logic;
+        EN    : out std_logic;
+        data  : out std_logic_vector(7 downto 0)
+    );
+end lcd;
+
+architecture Behavioral of lcd is
+
+    type state_type is (
+        s0, s1, s2, s3, s4, s5, s6, s7,
+        s8, s9, s10, s11, s12, s13, s14, s15,
+        s16, s17, s18, s19, s20, s21, s22, s23
+    );
+
+    signal state : state_type := s0;
+
+begin
+
+    process(clk, reset)
+    begin
+
+        if reset = '1' then
+
+            state <= s0;
+            RS <= '0';
+            EN <= '0';
+            data <= (others => '0');
+
+        elsif rising_edge(clk) then
+
+            case state is
+
+                -- LCD initialization
+                when s0 =>
+                    state <= s1;
+                    RS <= '0';
+                    EN <= '1';
+                    data <= "00110000";
+
+                when s1 =>
+                    state <= s2;
+                    EN <= '0';
+
+                when s2 =>
+                    state <= s3;
+                    EN <= '1';
+                    data <= "00001111";
+
+                when s3 =>
+                    state <= s4;
+                    EN <= '0';
+
+                when s4 =>
+                    state <= s5;
+                    EN <= '1';
+                    data <= "00000001";
+
+                when s5 =>
+                    state <= s6;
+                    EN <= '0';
+
+                when s6 =>
+                    state <= s7;
+                    EN <= '1';
+                    data <= "10000100";
+
+                when s7 =>
+                    state <= s8;
+                    EN <= '0';
+
+                -- Display WELCOME
+                when s8 =>
+                    state <= s9;
+                    RS <= '1';
+                    EN <= '1';
+                    data <= "01010111"; -- W
+
+                when s9 =>
+                    state <= s10;
+                    EN <= '0';
+
+                when s10 =>
+                    state <= s11;
+                    EN <= '1';
+                    data <= "01000101"; -- E
+
+                when s11 =>
+                    state <= s12;
+                    EN <= '0';
+
+                when s12 =>
+                    state <= s13;
+                    EN <= '1';
+                    data <= "01001100"; -- L
+
+                when s13 =>
+                    state <= s14;
+                    EN <= '0';
+
+                when s14 =>
+                    state <= s15;
+                    EN <= '1';
+                    data <= "10110000"; -- -
+
+                when s15 =>
+                    state <= s16;
+                    EN <= '0';
+
+                when s16 =>
+                    state <= s17;
+                    EN <= '1';
+                    data <= "01000011"; -- C
+
+                when s17 =>
+                    state <= s18;
+                    EN <= '0';
+
+                when s18 =>
+                    state <= s19;
+                    EN <= '1';
+                    data <= "01001111"; -- O
+
+                when s19 =>
+                    state <= s20;
+                    EN <= '0';
+
+                when s20 =>
+                    state <= s21;
+                    EN <= '1';
+                    data <= "01001101"; -- M
+
+                when s21 =>
+                    state <= s22;
+                    EN <= '0';
+
+                when s22 =>
+                    state <= s23;
+                    EN <= '1';
+                    data <= "01000101"; -- E
+
+                when s23 =>
+                    EN <= '0';
+                    state <= s23;
+
+                when others =>
+                    state <= s0;
+
+            end case;
+
+        end if;
+
+    end process;
+
+end Behavioral;
