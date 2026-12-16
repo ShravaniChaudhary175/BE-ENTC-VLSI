@@ -1,0 +1,115 @@
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+use IEEE.STD_LOGIC_ARITH.ALL;
+use IEEE.STD_LOGIC_UNSIGNED.ALL;
+entity nnsexp4 is
+Port ( A : in STD_LOGIC_VECTOR (03 downto 00);
+B : in STD_LOGIC_VECTOR (03 downto 00);
+Sel : in STD_LOGIC_VECTOR (02 downto 00);
+Result : out STD_LOGIC_VECTOR (03 downto 00);
+Carry : out STD_LOGIC);
+end nnsexp4;
+architecture Behavioral of nnsexp4 is
+signal temp : UNSIGNED(4 downto 0);
+begin
+process (A,B,Sel)
+begin
+case Sel is
+when "000" => --Addition
+temp <=("0" & unsigned(A))+("0" & unsigned(B));
+Result <= std_logic_vector(temp(3 downto 0));
+Carry <= temp(4);
+when "001" => --Substraction
+temp <=("0" & unsigned(A))-("0" & unsigned(B));
+Result <= std_logic_vector(temp(3 downto 0));
+Carry <= temp(4);
+when "010" => --AND
+Result <= A AND B;
+Carry <= '0';
+when "011"=> --OR
+Result <= A OR B;
+Carry <= '0';
+when "100"=> --XOR
+Result <= A XOR B;
+Carry <= '0';
+when "101"=> --NOT A
+Result <= NOT A;
+Carry <= '0';
+when "110"=> --increment A
+temp <=('0' & unsigned(A))+ "00001";
+Result <= std_logic_vector(temp(3 downto 0));
+Carry <= temp(4);
+when "111"=> --Decrement A
+temp <=('0'& unsigned(A))- "00001";
+Result <= std_logic_vector(temp(3 downto 0));
+Carry <= temp(4);
+when others =>
+Result <="0000";
+Carry <='0';
+end case;
+end process;
+end Behavioral;
+Test bench
+LIBRARY ieee;
+USE ieee.std_logic_1164.ALL;
+USE ieee.std_logic_unsigned.all;
+USE ieee.numeric_std.ALL;
+ENTITY nnsexp4_tb_vhd IS
+END nnsexp4_tb_vhd;
+ARCHITECTURE behavior OF nnsexp4_tb_vhd IS
+-- Component Declaration for the Unit Under Test (UUT)
+COMPONENT nnsexp4
+PORT(
+A : IN std_logic_vector(3 downto 0);
+B : IN std_logic_vector(3 downto 0);
+Sel : IN std_logic_vector(2 downto 0);
+Result : OUT std_logic_vector(3 downto 0);
+Carry : OUT std_logic
+);
+END COMPONENT;
+--Inputs
+SIGNAL A : std_logic_vector(3 downto 0) := (others=>'0');
+SIGNAL B : std_logic_vector(3 downto 0) := (others=>'0');
+SIGNAL Sel : std_logic_vector(2 downto 0) := (others=>'0');
+--Outputs
+SIGNAL Result : std_logic_vector(3 downto 0);
+SIGNAL Carry : std_logic;
+BEGIN
+-- Instantiate the Unit Under Test (UUT)
+uut: nnsexp4 PORT MAP(
+A => A,
+B => B,
+Sel => Sel,
+Result => Result,
+Carry => Carry
+);
+tb : PROCESS
+BEGIN
+--test addition
+A <= "0101";--5
+B <="0011";--3
+Sel <= "000";--ADD
+wait for 100 ns;
+--test subtraction
+Sel <= "001";--sub
+wait for 100 ns;
+--test And
+Sel <= "010";--and
+wait for 100 ns;
+--test OR
+Sel <= "011";--or
+wait for 100 ns;
+--test XOR
+Sel <= "100";--XOR
+wait for 100 ns;
+--test NOT
+Sel <= "101";--Not
+wait for 100 ns;
+--test Increment A
+Sel <= "110";--Increment A
+wait for 100 ns;
+--test decrement A
+Sel <= "111";--decrement A
+wait for 100 ns;
+wait; -- will wait forever
+END PROCESS;
